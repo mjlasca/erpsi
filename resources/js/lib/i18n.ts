@@ -4,6 +4,7 @@ type Dictionary = Record<string, string>;
 
 const es: Dictionary = {
     'nav.main': 'Menú principal',
+    'nav.tpv': 'TPV',
     'nav.dashboard': 'Dashboard',
     'nav.catalog': 'Catálogo',
     'nav.products': 'Productos',
@@ -175,6 +176,7 @@ const es: Dictionary = {
 
 const en: Dictionary = {
     'nav.main': 'Main menu',
+    'nav.tpv': 'TPV',
     'nav.dashboard': 'Dashboard',
     'nav.catalog': 'Catalog',
     'nav.products': 'Products',

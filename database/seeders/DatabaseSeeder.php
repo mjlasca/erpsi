@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
             PlanSeeder::class,
             RoleSeeder::class,
             DefaultUserSeeder::class,
+            TpvCashierSeeder::class,
             UnitSeeder::class,
             TaxRateSeeder::class,
             WarehouseSeeder::class,

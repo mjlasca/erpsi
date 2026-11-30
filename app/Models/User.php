@@ -18,8 +18,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Laravel\Passport\HasApiTokens;
 use Laravel\Passport\Contracts\OAuthenticatable;
+use Laravel\Passport\HasApiTokens;
 
 /**
  * @property int $id
@@ -43,7 +43,7 @@ use Laravel\Passport\Contracts\OAuthenticatable;
 class User extends Authenticatable implements OAuthenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -123,6 +123,15 @@ class User extends Authenticatable implements OAuthenticatable
     public function isAdministrator(): bool
     {
         return $this->hasPermission('*');
+    }
+
+    /**
+     * Cashiers only operate the TPV, so they skip the administrative dashboard.
+     */
+    public function prefersTpv(): bool
+    {
+        return $this->hasPermission('sales.tpv.access')
+            && ! $this->hasPermission('sales.sales.view');
     }
 
     /**

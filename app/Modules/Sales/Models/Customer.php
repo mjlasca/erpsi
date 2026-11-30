@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property string|null $tax_id
  * @property string|null $notes
  * @property bool $is_active
+ * @property bool $is_default
  * @property-read string $full_name
  */
 #[Fillable([
@@ -41,6 +42,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'tax_id',
     'notes',
     'is_active',
+    'is_default',
 ])]
 #[UseFactory(CustomerFactory::class)]
 #[UsePolicy(CustomerPolicy::class)]
@@ -55,7 +57,23 @@ class Customer extends Model
     {
         return [
             'is_active' => 'boolean',
+            'is_default' => 'boolean',
         ];
+    }
+
+    /**
+     * The walk-in customer used when a sale carries no customer data.
+     */
+    public static function defaultFor(): self
+    {
+        return self::query()->firstOrCreate(
+            ['is_default' => true],
+            [
+                'first_name' => 'Consumidor',
+                'last_name' => 'Final',
+                'is_active' => true,
+            ],
+        );
     }
 
     /** @return Attribute<string, never> */

@@ -3,17 +3,13 @@
 namespace App\Modules\Sales\Actions;
 
 use App\Modules\Sales\Models\Sale;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Database\Eloquent\Collection;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Collection;
 
 class GetSalesForDatesAction
 {
-    public function __construct() {}
-
     /**
-     * @param string $startDate
-     * @param string $endDate
+     * @return Collection<int, Sale>
      */
     public function execute(
         string $startDate,

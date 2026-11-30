@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Modules\Cash\Enums\CashSessionStatus;
 use App\Modules\Cash\Policies\CashSessionPolicy;
 use App\Modules\Inventory\Models\Warehouse;
+use App\Modules\Sales\Models\Sale;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -18,11 +19,14 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $session_number
  * @property Carbon $business_date
+ * @property int|null $warehouse_id
  * @property CashSessionStatus $status
  * @property string $opening_balance
  * @property string $expected_cash
  * @property string|null $counted_cash
  * @property string|null $difference
+ * @property Carbon|null $opened_at
+ * @property Carbon|null $closed_at
  */
 #[Fillable([
     'session_number',
@@ -82,6 +86,12 @@ class CashSession extends Model
         return $this->hasMany(InventorySnapshot::class);
     }
 
+    /** @return HasMany<Sale, $this> */
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Sale::class);
+    }
+
     public function isOpen(): bool
     {
         return $this->status === CashSessionStatus::Open;
@@ -92,6 +102,22 @@ class CashSession extends Model
         return self::query()
             ->where('status', CashSessionStatus::Open)
             ->whereDate('business_date', $date)
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * The shift currently open by the given cashier, if any.
+     */
+    public static function openForUser(?User $user): ?self
+    {
+        if ($user === null) {
+            return null;
+        }
+
+        return self::query()
+            ->where('status', CashSessionStatus::Open)
+            ->where('opened_by', $user->id)
             ->latest('id')
             ->first();
     }

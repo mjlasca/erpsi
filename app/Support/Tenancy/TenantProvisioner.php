@@ -5,6 +5,7 @@ namespace App\Support\Tenancy;
 use App\Models\Tenant;
 use App\Modules\Administration\Models\Role;
 use App\Modules\Inventory\Models\Warehouse;
+use App\Modules\Sales\Models\Customer;
 
 class TenantProvisioner
 {
@@ -31,6 +32,13 @@ class TenantProvisioner
                     'cash.sessions.create',
                     'cash.sessions.close',
                     'cash.sessions.export',
+                    'inventory.stock.view',
+                ],
+                'Cajero' => [
+                    'sales.tpv.access',
+                    'cash.sessions.view',
+                    'cash.sessions.create',
+                    'cash.sessions.close',
                     'inventory.stock.view',
                 ],
                 'Inventory Manager' => [
@@ -61,6 +69,8 @@ class TenantProvisioner
             );
 
             $tenant->update(['default_warehouse_id' => $warehouse->id]);
+
+            Customer::defaultFor();
 
             return $tenant->refresh();
         });

@@ -64,6 +64,7 @@ final class Permissions
             'purchasing.returns.cancel' => 'Anular devoluciones de compras',
         ],
         'Ventas' => [
+            'sales.tpv.access' => 'Acceder al TPV',
             'sales.customers.view' => 'Ver clientes',
             'sales.customers.create' => 'Crear clientes',
             'sales.customers.update' => 'Editar clientes',
@@ -94,6 +95,7 @@ final class Permissions
             'cash.sessions.view' => 'Ver sesiones de caja',
             'cash.sessions.create' => 'Abrir sesiones de caja',
             'cash.sessions.close' => 'Cerrar sesiones de caja',
+            'cash.sessions.close_any' => 'Cerrar arqueos de otros cajeros',
             'cash.sessions.export' => 'Exportar sesiones de caja',
         ],
         'Administración' => [

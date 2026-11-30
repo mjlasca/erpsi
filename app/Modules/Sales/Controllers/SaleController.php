@@ -6,14 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Jobs\GenerateExport;
 use App\Modules\Administration\Models\TaxRate;
 use App\Modules\Administration\Resources\TaxRateResource;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Inventory\Models\Warehouse;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Sales\Actions\CancelSale;
+use App\Modules\Sales\Actions\GenerateSaleNumber;
 use App\Modules\Sales\Actions\RecalculateSaleTotals;
+use App\Modules\Sales\Actions\SyncSaleDetails;
 use App\Modules\Sales\Enums\SaleStatus;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Models\Sale;
-use App\Modules\Sales\Models\SaleDetail;
 use App\Modules\Sales\Requests\StoreSaleRequest;
 use App\Modules\Sales\Requests\UpdateSaleRequest;
 use App\Modules\Sales\Resources\SaleResource;
@@ -24,8 +26,6 @@ use App\Support\Tenancy\TenantLimitChecker;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -35,6 +35,8 @@ class SaleController extends Controller
     public function __construct(
         protected RecalculateSaleTotals $recalculateTotals,
         protected CancelSale $cancelSale,
+        protected SyncSaleDetails $syncDetails,
+        protected GenerateSaleNumber $saleNumbers,
     ) {}
 
     public function index(Request $request): Response
@@ -108,12 +110,13 @@ class SaleController extends Controller
         $sale = DB::transaction(function () use ($validated, $details, $request): Sale {
             $sale = Sale::query()->create([
                 ...$validated,
-                'invoice_number' => $this->documentNumber('invoice_prefix', 'INV'),
+                'invoice_number' => $this->saleNumbers->execute('invoice_prefix', 'INV'),
+                'cash_session_id' => CashSession::openForUser($request->user())?->id,
                 'status' => SaleStatus::Draft,
                 'created_by' => $request->user()?->id,
             ]);
 
-            $this->syncDetails($sale, $details);
+            $this->syncDetails->execute($sale, $details);
             $this->recalculateTotals->execute($sale);
 
             return $sale;
@@ -131,6 +134,7 @@ class SaleController extends Controller
         $sale->load([
             'customer',
             'warehouse',
+            'cashSession',
             'creator',
             'details.product',
             'details.variant',
@@ -169,7 +173,7 @@ class SaleController extends Controller
 
         DB::transaction(function () use ($sale, $validated, $details): void {
             $sale->update($validated);
-            $this->syncDetails($sale, $details);
+            $this->syncDetails->execute($sale, $details);
             $this->recalculateTotals->execute($sale);
         });
 
@@ -198,59 +202,6 @@ class SaleController extends Controller
         return redirect()
             ->route('sales.sales.show', $sale)
             ->with('success', 'Venta cancelada correctamente.');
-    }
-
-    protected function documentNumber(string $prefixColumn, string $default): string
-    {
-        $tenant = app(TenantContext::class)->tenant();
-        $prefix = $tenant === null ? $default : $tenant->{$prefixColumn};
-
-        return $prefix.'-'.Str::upper((string) Str::ulid());
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $rows
-     */
-    protected function syncDetails(Sale $sale, array $rows): void
-    {
-        $keptIds = [];
-
-        foreach ($rows as $row) {
-            $detailId = $row['id'] ?? null;
-
-            if ($detailId !== null) {
-                $detail = $sale->details()->whereKey($detailId)->first();
-
-                if ($detail === null) {
-                    throw ValidationException::withMessages([
-                        'details' => 'Una de las líneas no pertenece a esta venta.',
-                    ]);
-                }
-            } else {
-                $detail = new SaleDetail;
-                $detail->sale_id = $sale->id;
-            }
-
-            $taxRate = isset($row['tax_rate_id'])
-                ? TaxRate::query()->whereKey((int) $row['tax_rate_id'])->value('rate')
-                : null;
-
-            $detail->fill([
-                'sale_id' => $sale->id,
-                'product_id' => $row['product_id'],
-                'product_variant_id' => $row['product_variant_id'] ?? null,
-                'quantity' => $row['quantity'],
-                'unit_price' => $row['unit_price'],
-                'discount' => $row['discount'] ?? 0,
-                'tax_rate_id' => $row['tax_rate_id'] ?? null,
-                'tax_rate' => $taxRate ?? 0,
-            ]);
-
-            $detail->save();
-            $keptIds[] = $detail->id;
-        }
-
-        $sale->details()->whereNotIn('id', $keptIds)->delete();
     }
 
     /**

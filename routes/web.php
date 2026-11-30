@@ -44,6 +44,10 @@ use App\Modules\Sales\Controllers\PaySaleController;
 use App\Modules\Sales\Controllers\SaleController;
 use App\Modules\Sales\Controllers\SaleDetailController;
 use App\Modules\Sales\Controllers\SaleReturnController;
+use App\Modules\Sales\Controllers\TpvCheckoutController;
+use App\Modules\Sales\Controllers\TpvController;
+use App\Modules\Sales\Controllers\TpvCustomerController;
+use App\Modules\Sales\Controllers\TpvProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -56,6 +60,18 @@ Route::middleware('guest')->group(function (): void {
 Route::post('logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
+
+Route::middleware(['auth', 'active', 'permission:sales.tpv.access'])
+    ->prefix('tpv')
+    ->name('tpv.')
+    ->group(function (): void {
+        Route::get('/', TpvController::class)->name('index');
+        Route::get('products/lookup', [TpvProductController::class, 'lookup'])->name('products.lookup');
+        Route::get('products/search', [TpvProductController::class, 'search'])->name('products.search');
+        Route::post('customers', [TpvCustomerController::class, 'store'])->name('customers.store');
+        Route::get('customers', [TpvCustomerController::class, 'index'])->name('customers.index');
+        Route::post('checkout', TpvCheckoutController::class)->name('checkout');
+    });
 
 Route::middleware(['auth', 'active'])->group(function (): void {
     Route::get('dashboard', DashboardController::class)->name('dashboard');

@@ -15,8 +15,14 @@ class CashSessionPolicy extends BasePolicy
 
     public function close(User $user, CashSession $session): bool
     {
-        return $this->belongsToCurrentTenant($session)
-            && $session->isOpen()
-            && $this->can($user, 'close');
+        if (! $this->belongsToCurrentTenant($session) || ! $session->isOpen()) {
+            return false;
+        }
+
+        if ($session->opened_by === $user->id) {
+            return $this->can($user, 'close');
+        }
+
+        return $this->can($user, 'close_any');
     }
 }

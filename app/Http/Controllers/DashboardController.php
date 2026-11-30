@@ -21,6 +21,7 @@ use App\Modules\Sales\Models\Sale;
 use App\Modules\Sales\Resources\SaleResource;
 use App\Support\Decimal;
 use App\Support\Tenancy\TenantContext;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -28,8 +29,12 @@ use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, TenantContext $context): Response
+    public function __invoke(Request $request, TenantContext $context): Response|RedirectResponse
     {
+        if ($request->user()?->prefersTpv()) {
+            return redirect()->route('tpv.index');
+        }
+
         $timezone = $context->timezone();
         $today = Carbon::now($timezone)->startOfDay();
         $months = in_array($request->integer('months'), [6, 12], true) ? $request->integer('months') : 6;

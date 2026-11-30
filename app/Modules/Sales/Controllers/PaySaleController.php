@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Sales\Actions\PaySale;
 use App\Modules\Sales\Models\Sale;
 use App\Modules\Sales\Requests\PaySaleRequest;
@@ -23,6 +24,7 @@ class PaySaleController extends Controller
                 $sale,
                 $request->validated()['payments'],
                 $request->user(),
+                CashSession::openForUser($request->user()),
             );
         } catch (ValidationException $exception) {
             return back()->with(

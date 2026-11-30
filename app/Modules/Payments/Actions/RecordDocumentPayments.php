@@ -3,6 +3,7 @@
 namespace App\Modules\Payments\Actions;
 
 use App\Models\User;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Payments\Enums\PaymentType;
 use App\Modules\Purchasing\Models\Purchase;
@@ -24,6 +25,7 @@ class RecordDocumentPayments
         Sale|Purchase $document,
         array $payments,
         ?User $user = null,
+        ?CashSession $cashSession = null,
     ): void {
         $total = Decimal::round2((string) $document->total);
         $amounts = array_map(
@@ -54,7 +56,7 @@ class RecordDocumentPayments
                     : PaymentMethod::from((string) $payment['payment_method']),
                 'reference' => $payment['reference'] ?? null,
                 'notes' => $payment['notes'] ?? null,
-            ], $user);
+            ], $user, $cashSession);
 
             $this->allocatePayment->execute($recorded, $document, (string) $payment['amount']);
         }

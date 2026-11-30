@@ -2,18 +2,18 @@
 
 namespace App\Mcp\Tools;
 
+use App\Modules\Sales\Actions\GetSalesForDatesAction;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\Type;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
-use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Tool;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
-use App\Modules\Sales\Actions\GetSalesForDatesAction;
 
 #[Name('get-sales-for-date')]
 #[Title('Get sales for a specific date')]
@@ -48,7 +48,7 @@ class SalesTool extends Tool
             $validated['endDate']
         );
 
-        return Response::structured($result->toArray());
+        return Response::structured(['sales' => $result->toArray()]);
     }
 
     /**

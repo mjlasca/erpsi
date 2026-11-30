@@ -13,10 +13,12 @@ import {
     Boxes,
     CreditCard,
     Wallet,
+    ScanBarcode,
     Shield,
     type LucideIcon,
 } from 'lucide-react';
 import { dashboard } from '@/routes';
+import { index as tpvIndex } from '@/routes/tpv';
 import { dashboard as platformDashboard } from '@/routes/platform';
 import { useCan } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
@@ -53,6 +55,12 @@ interface MenuItem {
 }
 
 const menuItems = (t: (key: string) => string): MenuItem[] => [
+    {
+        label: t('nav.tpv'),
+        href: tpvIndex.url(),
+        icon: ScanBarcode,
+        permission: 'sales.tpv.access',
+    },
     {
         label: t('nav.dashboard'),
         href: dashboard.url(),

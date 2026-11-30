@@ -85,3 +85,19 @@ function makeTenantUser(
 
     return $user;
 }
+
+function makeCashier(Tenant $tenant): User
+{
+    $role = app(TenantContext::class)->run(
+        $tenant,
+        fn () => Role::factory()->withPermissions([
+            'sales.tpv.access',
+            'cash.sessions.view',
+            'cash.sessions.create',
+            'cash.sessions.close',
+            'inventory.stock.view',
+        ])->create(['name' => 'Cajero de prueba']),
+    );
+
+    return makeTenantUser($tenant, $role);
+}

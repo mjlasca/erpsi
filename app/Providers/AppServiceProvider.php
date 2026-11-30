@@ -26,8 +26,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
-        Passport::authorizationView(function ($parameters) {
-            return view('mcp.authorize', $parameters);
+        Passport::authorizationView(function (array $parameters) {
+            return response()->view('mcp.authorize', $parameters);
         });
     }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type {
     ButtonHTMLAttributes,
+    ComponentProps,
     InputHTMLAttributes,
     ReactNode,
     SelectHTMLAttributes,
@@ -110,7 +111,7 @@ const controlClass =
 export function Input({
     className,
     ...props
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: ComponentProps<'input'>) {
     return <input className={cn(controlClass, className)} {...props} />;
 }
 

@@ -4,6 +4,7 @@ namespace App\Modules\Sales\Models;
 
 use App\Models\Concerns\BelongsToTenant;
 use App\Models\User;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Inventory\Models\Warehouse;
 use App\Modules\Payments\Models\PaymentAllocation;
 use App\Modules\Sales\Enums\SaleStatus;
@@ -23,8 +24,10 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $invoice_number
+ * @property string|null $client_transaction_id
  * @property int $customer_id
  * @property int $warehouse_id
+ * @property int|null $cash_session_id
  * @property Carbon $sale_date
  * @property Carbon|null $due_date
  * @property string $subtotal
@@ -41,8 +44,10 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'invoice_number',
+    'client_transaction_id',
     'customer_id',
     'warehouse_id',
+    'cash_session_id',
     'sale_date',
     'due_date',
     'subtotal',
@@ -95,6 +100,12 @@ class Sale extends Model
     public function warehouse(): BelongsTo
     {
         return $this->belongsTo(Warehouse::class);
+    }
+
+    /** @return BelongsTo<CashSession, $this> */
+    public function cashSession(): BelongsTo
+    {
+        return $this->belongsTo(CashSession::class);
     }
 
     /** @return BelongsTo<User, $this> */

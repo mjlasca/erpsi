@@ -3,6 +3,7 @@
 namespace App\Modules\Purchasing\Actions;
 
 use App\Models\User;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Payments\Actions\RecordDocumentPayments;
 use App\Modules\Purchasing\Enums\PurchaseStatus;
 use App\Modules\Purchasing\Models\Purchase;
@@ -19,12 +20,16 @@ class PayPurchase
     /**
      * @param  array<int, array<string, mixed>>  $payments
      */
-    public function execute(Purchase $purchase, array $payments, ?User $user = null): Purchase
-    {
-        return DB::transaction(function () use ($purchase, $payments, $user): Purchase {
+    public function execute(
+        Purchase $purchase,
+        array $payments,
+        ?User $user = null,
+        ?CashSession $cashSession = null,
+    ): Purchase {
+        return DB::transaction(function () use ($purchase, $payments, $user, $cashSession): Purchase {
             $received = $this->receivePurchase->execute($purchase, $user);
 
-            $this->recordPayments->execute($received, $payments, $user);
+            $this->recordPayments->execute($received, $payments, $user, $cashSession);
 
             $paid = $received->refresh();
 

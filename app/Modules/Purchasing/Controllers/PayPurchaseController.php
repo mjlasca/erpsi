@@ -3,6 +3,7 @@
 namespace App\Modules\Purchasing\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Purchasing\Actions\PayPurchase;
 use App\Modules\Purchasing\Models\Purchase;
 use App\Modules\Purchasing\Requests\PayPurchaseRequest;
@@ -23,6 +24,7 @@ class PayPurchaseController extends Controller
                 $purchase,
                 $request->validated()['payments'],
                 $request->user(),
+                CashSession::openForUser($request->user()),
             );
         } catch (ValidationException $exception) {
             return back()->with(

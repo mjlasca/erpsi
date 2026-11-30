@@ -17,7 +17,7 @@ class RecordPayment
     /**
      * @param  array<string, mixed>  $data
      */
-    public function execute(array $data, ?User $user = null): Payment
+    public function execute(array $data, ?User $user = null, ?CashSession $cashSession = null): Payment
     {
         $type = $data['payment_type'] instanceof PaymentType
             ? $data['payment_type']
@@ -58,10 +58,16 @@ class RecordPayment
             ? $data['payment_method']
             : PaymentMethod::from((string) $data['payment_method']);
 
-        return DB::transaction(function () use ($type, $customerId, $supplierId, $data, $amount, $paymentMethod, $user): Payment {
-            $cashSessionId = null;
+        if ($cashSession !== null && ! $cashSession->isOpen()) {
+            throw ValidationException::withMessages([
+                'cash_session_id' => 'El arqueo indicado ya está cerrado.',
+            ]);
+        }
 
-            if ($paymentMethod === PaymentMethod::Cash) {
+        return DB::transaction(function () use ($type, $customerId, $supplierId, $data, $amount, $paymentMethod, $user, $cashSession): Payment {
+            $cashSessionId = $cashSession?->id;
+
+            if ($cashSessionId === null && $paymentMethod === PaymentMethod::Cash) {
                 $cashSessionId = CashSession::openForDate(
                     Carbon::parse((string) $data['payment_date'])->toDateString(),
                 )?->id;

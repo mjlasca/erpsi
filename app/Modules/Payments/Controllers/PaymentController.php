@@ -3,6 +3,7 @@
 namespace App\Modules\Payments\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Cash\Models\CashSession;
 use App\Modules\Payments\Actions\RecordPayment;
 use App\Modules\Payments\Enums\PaymentMethod;
 use App\Modules\Payments\Enums\PaymentType;
@@ -66,7 +67,11 @@ class PaymentController extends Controller
     {
         $this->authorize('create', Payment::class);
 
-        $payment = $this->recordPayment->execute($request->validated(), $request->user());
+        $payment = $this->recordPayment->execute(
+            $request->validated(),
+            $request->user(),
+            CashSession::openForUser($request->user()),
+        );
 
         return redirect()
             ->route('payments.payments.show', $payment)
